@@ -8,6 +8,7 @@ let currentQuestionIndex = 0;
 let answers = [];
 let secondsRemaining = EXAM_DURATION_SECONDS;
 let timerId = null;
+let reviewMode = "missed";
 
 const elements = {
   home: document.getElementById("home"),
@@ -42,6 +43,7 @@ function prepareQuestion(question) {
 
   return {
     q: question.q,
+    explanation: question.explanation || "",
     options,
     answerIndex: options.findIndex((option) => option.correct),
   };
@@ -69,6 +71,7 @@ function startExam(paper) {
   elements.exam.classList.remove("hidden");
   elements.paperName.textContent = paper;
   elements.review.innerHTML = "";
+  reviewMode = "missed";
 
   clearInterval(timerId);
   timerId = setInterval(tickTimer, 1000);
@@ -264,47 +267,96 @@ function submitExam({ skipConfirmation = false } = {}) {
     questions.length - score
   }`;
 
-  renderMissedAnswers();
+  reviewMode = "missed";
+  renderReview();
   clearSavedAttempt();
   window.scrollTo(0, 0);
 }
 
-function renderMissedAnswers() {
-  const missedQuestions = questions
-    .map((question, index) => ({
-      question,
-      number: index + 1,
-      chosenIndex: answers[index],
-    }))
-    .filter((item) => item.chosenIndex !== item.question.answerIndex);
+function getReviewItems() {
+  const reviewItems = questions.map((question, index) => ({
+    question,
+    number: index + 1,
+    chosenIndex: answers[index],
+    isCorrect: answers[index] === question.answerIndex,
+  }));
 
-  if (missedQuestions.length === 0) {
+  return reviewMode === "all"
+    ? reviewItems
+    : reviewItems.filter((item) => !item.isCorrect);
+}
+
+function renderReview() {
+  const reviewItems = getReviewItems();
+  const missedCount = questions.filter(
+    (question, index) => answers[index] !== question.answerIndex,
+  ).length;
+  const reviewTitle =
+    reviewMode === "all"
+      ? `Review all questions (${questions.length})`
+      : `Review missed questions (${missedCount})`;
+
+  if (reviewItems.length === 0) {
     elements.review.innerHTML =
-      '<h3>Review</h3><p class="correct">Excellent. You did not miss any question.</p>';
+      renderReviewHeader(reviewTitle) +
+      '<p class="correct">Excellent. You did not miss any question.</p>';
     return;
   }
 
   elements.review.innerHTML =
-    `<h3>Review missed questions (${missedQuestions.length})</h3>` +
-    missedQuestions
-      .map(({ question, number, chosenIndex }) => {
+    renderReviewHeader(reviewTitle) +
+    reviewItems
+      .map(({ question, number, chosenIndex, isCorrect }) => {
         const correctAnswer = question.options[question.answerIndex].text;
         const chosenAnswer =
           chosenIndex === null
             ? "Not answered"
             : `${optionLabels[chosenIndex]}. ${question.options[chosenIndex].text}`;
+        const statusClass = isCorrect ? "correct" : "missed";
+        const statusText = isCorrect ? "Correct" : "Missed";
+        const explanation = question.explanation
+          ? `<p class="review-explanation"><b>Explanation:</b> ${escapeHtml(
+              question.explanation,
+            )}</p>`
+          : "";
 
         return `
-          <div class="review-item">
+          <div class="review-item ${isCorrect ? "is-correct" : "is-missed"}">
             <p class="review-question">${number}. ${escapeHtml(question.q)}</p>
-            <p class="review-answer missed">Your answer: ${escapeHtml(chosenAnswer)}</p>
+            <p class="review-status ${statusClass}">${statusText}</p>
+            <p class="review-answer">Your answer: ${escapeHtml(chosenAnswer)}</p>
             <p class="review-answer correct">Correct answer: ${
               optionLabels[question.answerIndex]
             }. ${escapeHtml(correctAnswer)}</p>
+            ${explanation}
           </div>
         `;
       })
       .join("");
+}
+
+function renderReviewHeader(title) {
+  return `
+    <div class="review-header">
+      <h3>${escapeHtml(title)}</h3>
+      <div class="review-toggle" aria-label="Review display mode">
+        <button
+          class="${reviewMode === "missed" ? "active" : ""}"
+          data-review-mode="missed"
+          type="button"
+        >
+          Show missed only
+        </button>
+        <button
+          class="${reviewMode === "all" ? "active" : ""}"
+          data-review-mode="all"
+          type="button"
+        >
+          Show all questions
+        </button>
+      </div>
+    </div>
+  `;
 }
 
 function showHome() {
@@ -331,6 +383,15 @@ document.getElementById("questionNav").addEventListener("click", (event) => {
 
   if (questionButton) {
     goToQuestion(Number(questionButton.dataset.questionIndex));
+  }
+});
+
+document.getElementById("review").addEventListener("click", (event) => {
+  const reviewButton = event.target.closest("[data-review-mode]");
+
+  if (reviewButton) {
+    reviewMode = reviewButton.dataset.reviewMode;
+    renderReview();
   }
 });
 

@@ -16,6 +16,7 @@ Questions are stored in `js/questions.js`. Each option has a `correct` value:
 ```js
 {
   q: "Question text",
+  explanation: "Optional note explaining why the answer is correct.",
   options: [
     { text: "Wrong option", correct: false },
     { text: "Correct option", correct: true },
@@ -26,6 +27,9 @@ Questions are stored in `js/questions.js`. Each option has a `correct` value:
 ```
 
 Each question should have exactly one option with `correct: true`.
+
+The `explanation` field is optional. When it is present, it appears in the
+answer review after the student submits.
 
 ## Running the app
 

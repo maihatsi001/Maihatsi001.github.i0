@@ -2,6 +2,8 @@ const papers = {
   "Paper 1": [
     {
       q: "The main objective of Primary Health Care is to:",
+      explanation:
+        "Primary Health Care focuses on essential, practical health services that are accessible and acceptable to individuals and families in the community.",
       options: [
         {
           text: "provide only specialist services",
@@ -23,6 +25,8 @@ const papers = {
     },
     {
       q: "Which level is the first point of contact for most communities?",
+      explanation:
+        "Primary health care is usually the first level people meet before referral to secondary or tertiary services.",
       options: [
         {
           text: "Tertiary care",
@@ -44,6 +48,8 @@ const papers = {
     },
     {
       q: "Community mobilization mainly involves:",
+      explanation:
+        "Community mobilization encourages people to take part in identifying and solving the health issues that affect them.",
       options: [
         {
           text: "excluding community members",
@@ -65,6 +71,8 @@ const papers = {
     },
     {
       q: "A community diagnosis is carried out mainly to:",
+      explanation:
+        "Community diagnosis gathers information about a community so health workers can identify needs, problems, and priorities.",
       options: [
         {
           text: "identify community health needs and problems",
@@ -86,6 +94,8 @@ const papers = {
     },
     {
       q: "The first step when entering a new community is generally to:",
+      explanation:
+        "Community entry helps health workers build trust, meet leaders, and understand local expectations before starting activities.",
       options: [
         {
           text: "build a hospital immediately",
