@@ -3047,9 +3047,34 @@
         seconds = 2700,
         timerId = null;
       const letters = ["A", "B", "C", "D"];
+      function shuffled(items) {
+        const copy = [...items];
+
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+
+        return copy;
+      }
+      function prepareQuestion(question) {
+        const correctOptionIndex = letters.indexOf(question.answer);
+        const options = shuffled(
+          question.options.map((text, index) => ({
+            text,
+            isCorrect: index === correctOptionIndex,
+          })),
+        );
+
+        return {
+          ...question,
+          options: options.map((option) => option.text),
+          answerIndex: options.findIndex((option) => option.isCorrect),
+        };
+      }
       function start(p) {
         paper = p;
-        qs = papers[p];
+        qs = shuffled(papers[p]).map(prepareQuestion);
         idx = 0;
         answers = Array(qs.length).fill(null);
         seconds = 2700;
@@ -3126,7 +3151,7 @@
         clearInterval(timerId);
         let score = 0;
         qs.forEach((x, i) => {
-          if (answers[i] !== null && letters[answers[i]] === x.answer) score++;
+          if (answers[i] === x.answerIndex) score++;
         });
         document.getElementById("exam").classList.add("hidden");
         document.getElementById("result").classList.remove("hidden");
