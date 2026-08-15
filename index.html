@@ -120,6 +120,38 @@
         font-size: 40px;
         font-weight: bold;
       }
+      .review {
+        margin-top: 18px;
+        text-align: left;
+      }
+      .review h3 {
+        margin: 0 0 12px;
+        font-size: 18px;
+      }
+      .review-item {
+        border: 1px solid #d7dde4;
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 10px;
+        background: #f8f9fa;
+      }
+      .review-question {
+        margin: 0 0 8px;
+        font-weight: bold;
+        line-height: 1.4;
+      }
+      .review-answer {
+        margin: 4px 0;
+        line-height: 1.35;
+      }
+      .correct {
+        color: #1f6f3a;
+        font-weight: bold;
+      }
+      .missed {
+        color: #a33a2b;
+        font-weight: bold;
+      }
     </style>
   </head>
   <body>
@@ -176,6 +208,7 @@
         <h2>Exam Result</h2>
         <div id="score" class="score"></div>
         <p id="detail"></p>
+        <div id="review" class="review"></div>
         <button class="primary" onclick="backHome()">
           Choose Another Paper
         </button>
@@ -3159,7 +3192,43 @@
           score + " / " + qs.length;
         document.getElementById("detail").textContent =
           "Correct: " + score + " • Wrong/Unanswered: " + (qs.length - score);
+        renderMissedAnswers();
         window.scrollTo(0, 0);
+      }
+      function renderMissedAnswers() {
+        const missedQuestions = qs
+          .map((question, index) => ({
+            question,
+            number: index + 1,
+            chosenIndex: answers[index],
+          }))
+          .filter((item) => item.chosenIndex !== item.question.answerIndex);
+
+        if (missedQuestions.length === 0) {
+          document.getElementById("review").innerHTML =
+            '<h3>Review</h3><p class="correct">Excellent. You did not miss any question.</p>';
+          return;
+        }
+
+        document.getElementById("review").innerHTML =
+          `<h3>Review missed questions (${missedQuestions.length})</h3>` +
+          missedQuestions
+            .map(({ question, number, chosenIndex }) => {
+              const correctAnswer = question.options[question.answerIndex];
+              const chosenAnswer =
+                chosenIndex === null
+                  ? "Not answered"
+                  : `${letters[chosenIndex]}. ${question.options[chosenIndex]}`;
+
+              return `
+                <div class="review-item">
+                  <p class="review-question">${number}. ${esc(question.q)}</p>
+                  <p class="review-answer missed">Your answer: ${esc(chosenAnswer)}</p>
+                  <p class="review-answer correct">Correct answer: ${letters[question.answerIndex]}. ${esc(correctAnswer)}</p>
+                </div>
+              `;
+            })
+            .join("");
       }
       function backHome() {
         document.getElementById("result").classList.add("hidden");
